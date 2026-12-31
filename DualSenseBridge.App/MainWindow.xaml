@@ -1,0 +1,1063 @@
+<Window x:Class="DualSenseBridge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DualSense Bridge — Global Controller Studio"
+        Width="1240"
+        Height="820"
+        MinWidth="1020"
+        MinHeight="680"
+        WindowStyle="SingleBorderWindow"
+        Background="{DynamicResource WindowBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="{StaticResource AppFont}"
+        StateChanged="Window_StateChanged">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="34"
+                        CornerRadius="8"
+                        GlassFrameThickness="0"
+                        ResizeBorderThickness="6"
+                        UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+  <Grid x:Name="RootShellGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="34" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Custom Glossy White Title Bar -->
+    <Border Grid.Row="0" BorderBrush="#D0D3DC" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+          <GradientStop Color="#FFFFFF" Offset="0.0" />
+          <GradientStop Color="#F6F7FA" Offset="0.48" />
+          <GradientStop Color="#E8EBF1" Offset="0.52" />
+          <GradientStop Color="#F3F5F9" Offset="1.0" />
+        </LinearGradientBrush>
+      </Border.Background>
+      <Grid>
+        <!-- Subtle top specular gloss sheen -->
+        <Border VerticalAlignment="Top" Height="15" IsHitTestVisible="False">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#CCFFFFFF" Offset="0.0" />
+              <GradientStop Color="#22FFFFFF" Offset="1.0" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <DockPanel LastChildFill="True">
+          <!-- Window control buttons (Minimize / Maximize / Close) -->
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button Click="MinimizeWindow_Click" Width="44" Height="34" MinHeight="0" Padding="0" BorderThickness="0" Background="Transparent" Foreground="#1A1A20" ToolTip="Minimize">
+              <Button.Style>
+                <Style TargetType="Button">
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                          <Rectangle Width="10" Height="1" Fill="#1A1A20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#18000000" />
+                          </Trigger>
+                          <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#28000000" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Click="MaximizeWindow_Click" Width="44" Height="34" MinHeight="0" Padding="0" BorderThickness="0" Background="Transparent" ToolTip="Maximize / Restore">
+              <Button.Style>
+                <Style TargetType="Button">
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                          <Border x:Name="MaxGlyph" Width="9.5" Height="9.5" BorderBrush="#1A1A20" BorderThickness="1.1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#18000000" />
+                          </Trigger>
+                          <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#28000000" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </Button.Style>
+            </Button>
+            <Button Click="CloseWindow_Click" Width="46" Height="34" MinHeight="0" Padding="0" BorderThickness="0" Background="Transparent" ToolTip="Close">
+              <Button.Style>
+                <Style TargetType="Button">
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                          <Path x:Name="CloseGlyph" Data="M 0,0 L 9,9 M 9,0 L 0,9" Stroke="#1A1A20" StrokeThickness="1.15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#E81123" />
+                            <Setter TargetName="CloseGlyph" Property="Stroke" Value="#FFFFFF" />
+                          </Trigger>
+                          <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#C42B1C" />
+                            <Setter TargetName="CloseGlyph" Property="Stroke" Value="#FFFFFF" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </Button.Style>
+            </Button>
+          </StackPanel>
+
+          <!-- App icon + title -->
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False">
+            <Image x:Name="TitleBarIcon" Width="17" Height="17" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Text="DualSense Bridge — Global Controller Studio" FontSize="12" FontWeight="Medium" Foreground="#141418" VerticalAlignment="Center" />
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="236" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="16,20,16,16">
+        <StackPanel DockPanel.Dock="Top">
+          <!-- Detailed DualSense Logo (white shell, black inner grip, blue lightbar glow) -->
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,22">
+            <Viewbox Width="46" Height="34" Margin="0,0,10,0">
+              <Canvas Width="120" Height="82">
+                <!-- Ambient blue lightbar glow under touchpad -->
+                <Ellipse Canvas.Left="33" Canvas.Top="9" Width="54" Height="26" Fill="#4C8DFF" Opacity="0.38">
+                  <Ellipse.Effect>
+                    <BlurEffect Radius="8" />
+                  </Ellipse.Effect>
+                </Ellipse>
+                <!-- Rear shoulder L1/R1 bumpers -->
+                <Path Data="M 22,19 C 25,11 36,9 43,13 L 40,21 L 19,24 Z" Fill="#1B1B20" Stroke="#383842" StrokeThickness="1" />
+                <Path Data="M 98,19 C 95,11 84,9 77,13 L 80,21 L 101,24 Z" Fill="#1B1B20" Stroke="#383842" StrokeThickness="1" />
+                <!-- Main DualSense white body silhouette -->
+                <Path Data="M 26,18 C 36,15 44,16 60,16 C 76,16 84,15 94,18 C 103,21 108,33 111,49 C 114,64 111,77 101,79 C 93,80 88,69 83,59 C 79,53 75,51 60,51 C 45,51 41,53 37,59 C 32,69 27,80 19,79 C 9,77 6,64 9,49 C 12,33 17,21 26,18 Z"
+                      Fill="#F4F4F7" Stroke="#2A2A32" StrokeThickness="1.6" />
+                <!-- Black inner lower faceplate (signature DualSense two-tone split) -->
+                <Path Data="M 33,38 C 40,42 46,43 60,43 C 74,43 80,42 87,38 L 91,55 C 88,60 85,61 81,55 C 77,49 74,48 60,48 C 46,48 43,49 39,55 C 35,61 32,60 29,55 Z"
+                      Fill="#141418" />
+                <!-- Inner grip matte black accents -->
+                <Path Data="M 18,74 C 13,70 11,60 12,50 C 16,56 21,67 24,75 C 22,77 20,76 18,74 Z" Fill="#1D1D22" Opacity="0.85" />
+                <Path Data="M 102,74 C 107,70 109,60 108,50 C 104,56 99,67 96,75 C 98,77 100,76 102,74 Z" Fill="#1D1D22" Opacity="0.85" />
+                <!-- Touchpad with glowing blue DualSense lightbar edges -->
+                <Path Data="M 42,16 L 78,16 L 75,35 C 74.5,37 72,38 60,38 C 48,38 45.5,37 45,35 Z"
+                      Fill="#ECECF2" Stroke="#4C8DFF" StrokeThickness="2" />
+                <!-- D-pad (left) -->
+                <Rectangle Canvas.Left="24" Canvas.Top="29" Width="4" Height="11" RadiusX="1" RadiusY="1" Fill="#1E1E24" />
+                <Rectangle Canvas.Left="20.5" Canvas.Top="32.5" Width="11" Height="4" RadiusX="1" RadiusY="1" Fill="#1E1E24" />
+                <!-- Face buttons (right) -->
+                <Ellipse Canvas.Left="90" Canvas.Top="27.5" Width="4.5" Height="4.5" Fill="#1E1E24" />
+                <Ellipse Canvas.Left="95" Canvas.Top="32" Width="4.5" Height="4.5" Fill="#1E1E24" />
+                <Ellipse Canvas.Left="85" Canvas.Top="32" Width="4.5" Height="4.5" Fill="#1E1E24" />
+                <Ellipse Canvas.Left="90" Canvas.Top="36.5" Width="4.5" Height="4.5" Fill="#1E1E24" />
+                <!-- Create & Options micro buttons -->
+                <Rectangle Canvas.Left="36.5" Canvas.Top="21" Width="2.5" Height="5.5" RadiusX="1" RadiusY="1" Fill="#2A2A32" />
+                <Rectangle Canvas.Left="81" Canvas.Top="21" Width="2.5" Height="5.5" RadiusX="1" RadiusY="1" Fill="#2A2A32" />
+                <!-- Analog thumbsticks -->
+                <Ellipse Canvas.Left="36" Canvas.Top="40" Width="14" Height="14" Fill="#101014" Stroke="#3A3A44" StrokeThickness="1.2" />
+                <Ellipse Canvas.Left="39" Canvas.Top="43" Width="8" Height="8" Fill="#22222A" />
+                <Ellipse Canvas.Left="70" Canvas.Top="40" Width="14" Height="14" Fill="#101014" Stroke="#3A3A44" StrokeThickness="1.2" />
+                <Ellipse Canvas.Left="73" Canvas.Top="43" Width="8" Height="8" Fill="#22222A" />
+                <!-- PS button & speaker dots -->
+                <Ellipse Canvas.Left="57.5" Canvas.Top="41.5" Width="5" Height="5" Fill="#F5F5F7" Opacity="0.9" />
+                <Rectangle Canvas.Left="56" Canvas.Top="48.5" Width="8" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#F5B864" />
+              </Canvas>
+            </Viewbox>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="DUALSENSE" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+              <TextBlock Text="BRIDGE STUDIO" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,1,0,0" />
+            </StackPanel>
+          </StackPanel>
+
+          <TextBlock Text="WORKSPACE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Margin="12,0,0,8" />
+          <Button x:Name="NavDashboardBtn" Content="◉   Dashboard" Click="NavDashboard_Click" Style="{StaticResource NavButton}" />
+          <Button x:Name="NavControllerBtn" Content="◎   Controller Tester" Click="NavController_Click" Style="{StaticResource NavButton}" />
+          <Button x:Name="NavProfilesBtn" Content="▤   Game Profiles" Click="NavProfiles_Click" Style="{StaticResource NavButton}" />
+          <Button x:Name="NavStudioBtn" Content="◈   Triggers &amp; Haptics" Click="NavStudio_Click" Style="{StaticResource NavButton}" />
+          <Button x:Name="NavSpeakerBtn" Content="♪   Speaker &amp; Audio" Click="NavSpeaker_Click" Style="{StaticResource NavButton}" />
+          <Button x:Name="NavAboutBtn" Content="?   Bluetooth &amp; Info" Click="NavAbout_Click" Style="{StaticResource NavButton}" />
+        </StackPanel>
+
+        <!-- Bottom theme switch & live status -->
+        <StackPanel DockPanel.Dock="Bottom">
+          <ToggleButton x:Name="ThemeToggleButton" Content="☀  Light mode" IsChecked="False" Click="ThemeToggle_Click" HorizontalAlignment="Stretch" Margin="0,0,0,10" />
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" Padding="12">
+            <StackPanel>
+              <DockPanel>
+                <Ellipse x:Name="SidebarDot" Width="8" Height="8" Fill="#7A7A86" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock x:Name="SidebarConnectionText" Text="No DualSense" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <ComboBox x:Name="SidebarControllerCombo" Margin="0,7,0,2" MinHeight="28" Padding="10,3,26,3" FontSize="11" DisplayMemberPath="DisplayName" Visibility="Collapsed" SelectionChanged="SidebarControllerCombo_SelectionChanged" />
+              <TextBlock x:Name="SidebarTransportText" Text="Waiting for USB or Bluetooth..." FontSize="10" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Margin="0,5,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                  <Grid Width="18" Height="10">
+                    <Border x:Name="SidebarBatteryOutline" BorderBrush="#9A9AA6" BorderThickness="1" CornerRadius="2" Padding="1">
+                      <Border x:Name="SidebarBatteryFill" Width="0" HorizontalAlignment="Left" CornerRadius="1" Background="#F5F5F7" />
+                    </Border>
+                    <Path x:Name="SidebarBatteryBolt" Data="M 4.2,0 L 0.6,5.2 L 3.3,5.2 L 2.4,9.2 L 6.6,3.8 L 3.9,3.8 Z" Fill="#0E121B" Stroke="#0E121B" StrokeThickness="0.3" Stretch="Uniform" Height="7" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                  </Grid>
+                  <Border x:Name="SidebarBatteryNub" Width="1.5" Height="4" CornerRadius="0,1,1,0" Background="#9A9AA6" Margin="1,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="SidebarBatteryText" Text="Battery: —" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock x:Name="SidebarActiveProfileText" Text="Profile: Global Default" FontSize="10" Foreground="{DynamicResource AccentBlue}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Centered Content Area -->
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel MaxWidth="1020" HorizontalAlignment="Stretch" Margin="28,26,28,28">
+        <!-- Centered Page Header -->
+        <StackPanel HorizontalAlignment="Center" Margin="0,0,0,20">
+          <TextBlock x:Name="PageTitleText" Text="Dashboard" FontSize="28" FontWeight="SemiBold" TextAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
+          <TextBlock x:Name="PageSubtitleText" Text="Live DualSense USB/Bluetooth status, auto game detection, and global action engine." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,12" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <CheckBox x:Name="GlobalEngineToggle" Content="Global Action Engine ON" IsChecked="True" Foreground="{DynamicResource AccentGreen}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" Checked="GlobalEngineToggle_Changed" Unchecked="GlobalEngineToggle_Changed" />
+            <CheckBox x:Name="AutoDetectToggle" Content="Auto-detect games" IsChecked="True" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+
+        <Grid>
+          <!-- DASHBOARD PANEL -->
+          <StackPanel x:Name="DashboardPanel">
+            <Border Background="{DynamicResource HeroBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,16">
+              <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="LIVE CONNECTION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                <TextBlock x:Name="DashControllerTitle" Text="Searching for DualSense controller..." FontSize="21" FontWeight="SemiBold" TextAlignment="Center" Margin="0,6,0,4" />
+                <TextBlock x:Name="DashControllerDetail" Text="Connect your PS5 DualSense via USB-C or Bluetooth — adaptive triggers, rumble, and lightbar work over both." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                  <Button Content="Apply Active Profile" Click="ApplyActiveProfile_Click" Margin="0,0,8,0" />
+                  <Button Content="Reset Triggers" Click="ResetTriggers_Click" Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+                <!-- Multi-controller switcher pills (visible when 1+ controllers connected) -->
+                <ItemsControl x:Name="DashControllersListControl" HorizontalAlignment="Center" Margin="0,14,0,0">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel HorizontalAlignment="Center" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Content="{Binding Label}" Tag="{Binding SlotNumber}" Click="DashControllerPill_Click" Margin="3" Padding="10,3" MinHeight="24" FontSize="11">
+                        <Button.Style>
+                          <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource BtnBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource BtnFg}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource BtnBorder}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Button.Style>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <Grid Margin="0,0,0,16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="TRANSPORT" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <TextBlock x:Name="DashTransportText" Text="Disconnected" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" Margin="0,8,0,4" />
+                  <TextBlock x:Name="DashBatteryText" Text="Battery: —" FontSize="11" TextAlignment="Center" Margin="0,0,0,2" />
+                  <TextBlock x:Name="DashSpeakerCapText" Text="Speaker: waiting for device" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="ACTIVE PROFILE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <TextBlock x:Name="DashProfileText" Text="Global Default" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" Margin="0,8,0,4" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="DashGameDetectText" Text="No matching game process running" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="4" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <StackPanel>
+                  <TextBlock Text="LIVE TRIGGERS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <Grid Margin="0,12,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="26" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="38" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="L2" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="DashL2Bar" Grid.Column="1" Minimum="0" Maximum="100" Height="7" VerticalAlignment="Center" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                    <TextBlock x:Name="DashL2Text" Grid.Column="2" Text="0%" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" />
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="26" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="38" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="R2" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="DashR2Bar" Grid.Column="1" Minimum="0" Maximum="100" Height="7" VerticalAlignment="Center" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                    <TextBlock x:Name="DashR2Text" Grid.Column="2" Text="0%" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+              <StackPanel>
+                <Grid Margin="0,0,0,8">
+                  <TextBlock Text="LIVE ACTION EVENT LOG" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Button Content="Clear" Click="ClearEventLog_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Padding="10,3" MinHeight="24" FontSize="11" />
+                </Grid>
+                <TextBox x:Name="EventLogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="210" Foreground="{DynamicResource LogFg}" Padding="10" FontFamily="Consolas" FontSize="11" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- CONTROLLER TESTER PANEL -->
+          <StackPanel x:Name="ControllerPanel" Visibility="Collapsed">
+            <Border Background="{DynamicResource HeroBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="16" Padding="20,16" Margin="0,0,0,14">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,16,0">
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Ellipse x:Name="ConnectionDot" Width="9" Height="9" Fill="#7A7A86" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="DUALSENSE CONNECTION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" />
+                  </StackPanel>
+                  <TextBlock x:Name="ControllerStatus" Text="Starting input service…" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" Margin="0,5,0,2" />
+                  <TextBlock x:Name="ControllerDetail" Text="Connect a DualSense controller over USB or Bluetooth to begin." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+                  <ComboBox x:Name="TesterControllerCombo" MinWidth="230" Margin="0,8,0,0" HorizontalAlignment="Center" MinHeight="28" Padding="10,3,26,3" FontSize="11.5" DisplayMemberPath="DisplayName" Visibility="Collapsed" SelectionChanged="TesterControllerCombo_SelectionChanged" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" Padding="14,10" MinWidth="220" VerticalAlignment="Center">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock Text="POWER &amp; BATTERY" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                      <Border x:Name="BatteryBadgeBorder" DockPanel.Dock="Right" Background="#222228" CornerRadius="10" Padding="8,2" Margin="8,0,0,0">
+                        <TextBlock x:Name="BatteryBadgeText" Text="—" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                      </Border>
+                    </DockPanel>
+                    <DockPanel Margin="0,7,0,5">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                          <Grid Width="30" Height="16">
+                            <Border x:Name="BatteryIconOutline" BorderBrush="#9A9AA6" BorderThickness="1.5" CornerRadius="3" Padding="1.5">
+                              <Border x:Name="BatteryIconFill" Width="0" HorizontalAlignment="Left" CornerRadius="1.5" Background="#F5F5F7" />
+                            </Border>
+                            <Path x:Name="BatteryIconBolt" Data="M 6,0 L 1,7 L 4.5,7 L 3.5,12 L 9,5 L 5.5,5 Z" Fill="#0B0B0D" Stroke="#F5F5F7" StrokeThickness="0.6" Stretch="Uniform" Height="11" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                          </Grid>
+                          <Border x:Name="BatteryIconNub" Width="2.5" Height="6" CornerRadius="0,1.5,1.5,0" Background="#9A9AA6" Margin="1,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="BatteryPercentText" Text="—%" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock x:Name="BatteryStateDetailText" Text="Connect a DualSense" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <ProgressBar x:Name="BatteryLevelBar" Minimum="0" Maximum="100" Value="0" Height="6" Background="{DynamicResource Surface}" Foreground="{DynamicResource Accent}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="0.95*" />
+              </Grid.ColumnDefinitions>
+
+              <Border Grid.Column="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Text="BUTTON CHECK" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <TextBlock Grid.Row="1" Text="Press a button to light it up." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,12" />
+                  <ItemsControl Grid.Row="2" ItemsSource="{Binding ButtonStates}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border CornerRadius="12" Padding="8,6" Margin="3" BorderThickness="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+                              <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                                  <Setter Property="Background" Value="{DynamicResource BtnBg}" />
+                                  <Setter Property="BorderBrush" Value="{DynamicResource BtnBorder}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Medium" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource BtnFg}" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+
+              <StackPanel Grid.Column="2">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                  <StackPanel>
+                    <TextBlock Text="STICKS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    <Grid Margin="0,10,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <TextBlock Text="LEFT" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+                        <Canvas x:Name="LeftStickCanvas" Width="120" Height="120" Margin="0,6,0,2">
+                          <Ellipse Width="114" Height="114" Canvas.Left="3" Canvas.Top="3" Fill="{DynamicResource InputBg}" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Line X1="60" Y1="10" X2="60" Y2="110" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Line X1="10" Y1="60" X2="110" Y2="60" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Ellipse x:Name="LeftStickDot" Width="16" Height="16" Canvas.Left="52" Canvas.Top="52" Fill="{DynamicResource Accent}" />
+                        </Canvas>
+                        <TextBlock x:Name="LeftStickValue" Text="X 0.00   Y 0.00" FontSize="10" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                        <TextBlock Text="RIGHT" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+                        <Canvas x:Name="RightStickCanvas" Width="120" Height="120" Margin="0,6,0,2">
+                          <Ellipse Width="114" Height="114" Canvas.Left="3" Canvas.Top="3" Fill="{DynamicResource InputBg}" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Line X1="60" Y1="10" X2="60" Y2="110" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Line X1="10" Y1="60" X2="110" Y2="60" Stroke="{DynamicResource BorderBrushSoft}" StrokeThickness="1" />
+                          <Ellipse x:Name="RightStickDot" Width="16" Height="16" Canvas.Left="52" Canvas.Top="52" Fill="{DynamicResource Accent}" />
+                        </Canvas>
+                        <TextBlock x:Name="RightStickValue" Text="X 0.00   Y 0.00" FontSize="10" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock Text="ANALOG TRIGGERS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    <Grid Margin="0,10,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="L2" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      <ProgressBar x:Name="LeftTriggerBar" Grid.Column="1" Minimum="0" Maximum="100" Height="7" VerticalAlignment="Center" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                      <TextBlock x:Name="LeftTriggerValue" Grid.Column="2" Text="0%" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="R2" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      <ProgressBar x:Name="RightTriggerBar" Grid.Column="1" Minimum="0" Maximum="100" Height="7" VerticalAlignment="Center" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                      <TextBlock x:Name="RightTriggerValue" Grid.Column="2" Text="0%" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="0.9*" />
+              </Grid.ColumnDefinitions>
+
+              <Border Grid.Column="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Text="TOUCHPAD SWIPE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <TextBlock Grid.Row="1" Text="Swipe across the controller pad to paint a light trail." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,10" />
+                  <Border Grid.Row="2" Background="#101014" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" MinHeight="140" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                    <Grid>
+                      <Canvas x:Name="TouchpadCanvas" ClipToBounds="True">
+                        <Polyline x:Name="TouchpadTrail" Stroke="#7BD5FF" StrokeThickness="5" StrokeLineJoin="Round" Opacity="0.88">
+                          <Polyline.Effect>
+                            <DropShadowEffect Color="#4C8DFF" BlurRadius="14" ShadowDepth="0" Opacity="0.9" />
+                          </Polyline.Effect>
+                        </Polyline>
+                        <Ellipse x:Name="TouchpadGlow" Width="54" Height="54" Opacity="0" IsHitTestVisible="False">
+                          <Ellipse.Fill>
+                            <RadialGradientBrush>
+                              <GradientStop Color="#D9F8FF" Offset="0" />
+                              <GradientStop Color="#6CCBFF" Offset="0.38" />
+                              <GradientStop Color="#2975FF" Offset="1" />
+                            </RadialGradientBrush>
+                          </Ellipse.Fill>
+                          <Ellipse.Effect>
+                            <DropShadowEffect Color="#48BFFF" BlurRadius="22" ShadowDepth="0" Opacity="0.95" />
+                          </Ellipse.Effect>
+                        </Ellipse>
+                      </Canvas>
+                      <TextBlock x:Name="TouchpadEmptyText" Text="TOUCHPAD" Foreground="#666674" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                  <TextBlock Grid.Row="3" x:Name="TouchpadState" Text="Waiting for a swipe" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,8,0,0" />
+                </Grid>
+              </Border>
+
+              <StackPanel Grid.Column="2">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                  <StackPanel>
+                    <TextBlock Text="ADAPTIVE TRIGGERS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    <TextBlock Text="Choose how L2 and R2 push back." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,9" />
+                    <ComboBox x:Name="TriggerPresetCombo" SelectedIndex="0" Height="32">
+                      <ComboBoxItem Content="Off — release both triggers" Tag="Off" />
+                      <ComboBoxItem Content="Steady resistance" Tag="SteadyResistance" />
+                      <ComboBoxItem Content="Weapon stop" Tag="WeaponStop" />
+                    </ComboBox>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                      <Button Content="Apply to both" Click="ApplyTriggerPreset_Click" Margin="0,0,6,0" />
+                      <Button Content="Clear" Click="ClearTriggerEffects_Click" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
+                    <TextBlock x:Name="TriggerEffectStatus" Text="Connect a DualSense to try an effect." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
+                  </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,12,0,0">
+                  <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="VIBRATION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    <TextBlock Text="Press start to keep motors running; press again to stop." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,9" TextWrapping="Wrap" />
+                    <Button x:Name="RumbleToggleButton" Content="Start vibration" Click="ToggleRumble_Click" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="RumbleStatus" Text="Ready when a controller is connected." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,8,0,0" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,14,0,0">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="370" />
+                </Grid.RowDefinitions>
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="3D GYROSCOPE &amp; TILT" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <TextBlock x:Name="GyroStatus" Text="Waiting for controller sensor data" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+                <Grid Grid.Row="1" Margin="0,12,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.65*" />
+                    <ColumnDefinition Width="46" />
+                    <ColumnDefinition Width="0.72*" />
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Background="#101014" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="13" ClipToBounds="True">
+                    <Viewport3D x:Name="ControllerViewport"
+                                TouchDown="ControllerViewport_TouchDown"
+                                TouchMove="ControllerViewport_TouchMove"
+                                TouchUp="ControllerViewport_TouchUp"
+                                MouseLeftButtonDown="ControllerViewport_MouseLeftButtonDown"
+                                MouseMove="ControllerViewport_MouseMove"
+                                MouseLeftButtonUp="ControllerViewport_MouseLeftButtonUp">
+                      <Viewport3D.Camera>
+                        <PerspectiveCamera x:Name="ControllerCamera" Position="0,0,4.95" LookDirection="0,0,-4.95" UpDirection="0,1,0" FieldOfView="39" />
+                      </Viewport3D.Camera>
+                      <ModelVisual3D>
+                        <ModelVisual3D.Content>
+                          <Model3DGroup>
+                            <AmbientLight Color="#B8B8C4" />
+                            <DirectionalLight Color="#FFFFFF" Direction="-0.25,-0.45,-1" />
+                            <DirectionalLight Color="#6A92D4" Direction="0.7,0.25,0.5" />
+                          </Model3DGroup>
+                        </ModelVisual3D.Content>
+                      </ModelVisual3D>
+                      <ModelVisual3D x:Name="ControllerModelVisual" />
+                    </Viewport3D>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" ToolTip="Zoom the 3D controller preview">
+                    <TextBlock Text="+" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                    <Slider x:Name="ControllerZoomSlider" Orientation="Vertical" Minimum="0" Maximum="100" Value="39" Height="154" Width="24" Margin="0,4" ValueChanged="ControllerZoomSlider_ValueChanged" />
+                    <TextBlock Text="−" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                    <TextBlock Text="ZOOM" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="LIVE 3D TILT" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    <TextBlock Text="Tilt, drag with two fingers, or use Free orbit to inspect every side." FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    <TextBlock x:Name="GyroXValue" Text="Pitch  0.0°" FontSize="11.5" />
+                    <ProgressBar x:Name="GyroXBar" Minimum="0" Maximum="100" Height="6" Margin="0,5,0,9" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                    <TextBlock x:Name="GyroYValue" Text="Yaw  0.0°" FontSize="11.5" />
+                    <ProgressBar x:Name="GyroYBar" Minimum="0" Maximum="100" Height="6" Margin="0,5,0,9" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                    <TextBlock x:Name="GyroZValue" Text="Roll  0.0°" FontSize="11.5" />
+                    <ProgressBar x:Name="GyroZBar" Minimum="0" Maximum="100" Height="6" Margin="0,5,0,12" Background="{DynamicResource SurfaceAlt}" Foreground="{DynamicResource Accent}" />
+                    <StackPanel HorizontalAlignment="Center">
+                      <ToggleButton x:Name="FreeOrbitToggle" Content="Free orbit: On" IsChecked="True" Click="FreeOrbitToggle_Click" Margin="0,0,0,6" />
+                      <Button Content="Recenter view" Click="RecenterController_Click" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- PROFILES & ACTIONS PANEL -->
+          <StackPanel x:Name="ProfilesPanel" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+
+              <Border Grid.Column="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="14">
+                <StackPanel>
+                  <TextBlock Text="GAME PROFILES" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,8" />
+                  <ListBox x:Name="ProfilesListBox" SelectionChanged="ProfilesListBox_SelectionChanged" Height="340" DisplayMemberPath="Name" />
+                  <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
+                    <Button Content="+ New" Click="NewProfile_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                    <Button Content="Set Active" Click="SetSelectedProfileActive_Click" Margin="3" />
+                    <Button Content="Save All" Click="SaveProfiles_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                    <Button Content="Delete" Click="DeleteProfile_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="16">
+                <StackPanel>
+                  <TextBlock Text="PROFILE SETTINGS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                  <Grid Margin="0,10,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="110" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Name:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBox x:Name="ProfileNameBox" Grid.Column="1" />
+                  </Grid>
+                  <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="110" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Game .exe names:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBox x:Name="ProfileProcessesBox" Grid.Column="1" ToolTip="Comma-separated process names without path, e.g. tlou-i, GoW" />
+                  </Grid>
+                  <TextBlock x:Name="ProfileDescText" Text="" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                  <Grid Margin="0,6,0,8">
+                    <TextBlock Text="ACTION RULES" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Content="+ Add" Click="AddActionRule_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Padding="10,3" MinHeight="24" FontSize="11" />
+                  </Grid>
+
+                  <ItemsControl x:Name="ActionsItemsControl">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                          <DockPanel>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                              <Button Content="Edit" Tag="{Binding}" Click="EditActionRule_Click" Style="{StaticResource SecondaryButton}" Padding="9,3" MinHeight="24" FontSize="11" Margin="0,0,5,0" />
+                              <Button Content="Test" Tag="{Binding}" Click="TestActionRule_Click" Padding="10,3" MinHeight="24" FontSize="11" Margin="0,0,5,0" />
+                              <Button Content="Remove" Tag="{Binding}" Click="RemoveActionRule_Click" Style="{StaticResource SecondaryButton}" Padding="9,3" MinHeight="24" FontSize="11" />
+                            </StackPanel>
+                            <StackPanel>
+                              <StackPanel Orientation="Horizontal">
+                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Text="{Binding Name}" MinWidth="140" Padding="5,2" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding Input, StringFormat='Input: {0}'}" FontSize="11" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" />
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Margin="24,6,0,0">
+                                <TextBlock Text="Rumble L/H (%):" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox Text="{Binding RumbleLowPercent}" Width="40" Padding="3,1" Margin="0,0,4,0" />
+                                <TextBox Text="{Binding RumbleHighPercent}" Width="40" Padding="3,1" Margin="0,0,10,0" />
+                                <TextBlock Text="ms:" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBox Text="{Binding RumbleDurationMs}" Width="48" Padding="3,1" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding SpeakerCue, StringFormat='Speaker: {0}'}" FontSize="11" Foreground="{DynamicResource AccentWarn}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+
+          <!-- TRIGGERS & HAPTICS STUDIO -->
+          <StackPanel x:Name="StudioPanel" Visibility="Collapsed">
+            <!-- Profile scope banner -->
+            <Border Background="{DynamicResource HeroBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,14">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="EDITING GAME PROFILE:" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox x:Name="StudioProfileCombo" MinWidth="220" DisplayMemberPath="Name" SelectionChanged="StudioProfileCombo_SelectionChanged" />
+              </StackPanel>
+            </Border>
+
+            <Grid Margin="0,0,0,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+
+              <Border Grid.Column="0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18">
+                <StackPanel>
+                  <TextBlock Text="LEFT TRIGGER (L2)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,10" />
+                  <ComboBox x:Name="L2ModeCombo" Margin="0,0,0,10">
+                    <ComboBoxItem Content="Off" />
+                    <ComboBoxItem Content="Continuous Resistance" />
+                    <ComboBoxItem Content="Weapon Break" />
+                    <ComboBoxItem Content="Pulse Vibration" />
+                  </ComboBox>
+                  <TextBlock x:Name="L2StartLabel" Text="Start: 36" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="L2StartSlider" Minimum="0" Maximum="255" Value="36" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="L2EndLabel" Text="End: 140" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="L2EndSlider" Minimum="0" Maximum="255" Value="140" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="L2ForceLabel" Text="Force: 180" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="L2ForceSlider" Minimum="0" Maximum="255" Value="180" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="L2FreqLabel" Text="Pulse Freq: 20 Hz" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="L2FreqSlider" Minimum="1" Maximum="60" Value="20" ValueChanged="StudioSlider_Changed" Margin="0,2,0,4" />
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18">
+                <StackPanel>
+                  <TextBlock Text="RIGHT TRIGGER (R2)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,10" />
+                  <ComboBox x:Name="R2ModeCombo" Margin="0,0,0,10">
+                    <ComboBoxItem Content="Off" />
+                    <ComboBoxItem Content="Continuous Resistance" />
+                    <ComboBoxItem Content="Weapon Break" />
+                    <ComboBoxItem Content="Pulse Vibration" />
+                  </ComboBox>
+                  <TextBlock x:Name="R2StartLabel" Text="Start: 45" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="R2StartSlider" Minimum="0" Maximum="255" Value="45" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="R2EndLabel" Text="End: 130" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="R2EndSlider" Minimum="0" Maximum="255" Value="130" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="R2ForceLabel" Text="Force: 235" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="R2ForceSlider" Minimum="0" Maximum="255" Value="235" ValueChanged="StudioSlider_Changed" Margin="0,2,0,8" />
+                  <TextBlock x:Name="R2FreqLabel" Text="Pulse Freq: 20 Hz" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider x:Name="R2FreqSlider" Minimum="1" Maximum="60" Value="20" ValueChanged="StudioSlider_Changed" Margin="0,2,0,4" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- Triggers, Rumble & Speaker Card (separate Apply / Save) -->
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="RUMBLE GAIN &amp; SPEAKER (PROFILE-SPECIFIC)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,10" />
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="GainLowLabel" Text="Low Motor Gain: 100%" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                    <Slider x:Name="GainLowSlider" Minimum="0" Maximum="200" Value="100" ValueChanged="StudioSlider_Changed" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock x:Name="GainHighLabel" Text="High Motor Gain: 100%" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                    <Slider x:Name="GainHighSlider" Minimum="0" Maximum="200" Value="100" ValueChanged="StudioSlider_Changed" />
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+                  <TextBlock x:Name="SpeakerVolLabel" Text="Speaker Vol: 75%" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Margin="0,0,10,0" MinWidth="105" />
+                  <Slider x:Name="SpeakerVolSlider" Width="180" Minimum="0" Maximum="100" Value="75" VerticalAlignment="Center" ValueChanged="StudioSlider_Changed" />
+                </StackPanel>
+
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button Content="Apply Triggers" Click="ApplyStudioTriggers_Click" Margin="3" />
+                  <Button Content="Save Triggers to Profile" Click="SaveStudioTriggers_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Test Rumble" Click="TestStudioRumble_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Reset Off" Click="ResetTriggers_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                </WrapPanel>
+                <TextBlock x:Name="StudioStatusText" Text="Trigger &amp; rumble settings apply only to the selected game profile." FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+
+            <!-- Lightbar & Rainbow Wave Card (separate Apply / Save) -->
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="LIGHTBAR &amp; RAINBOW WAVE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,12" />
+
+                <!-- Draggable Rainbow Lightbar Selector -->
+                <Grid Margin="0,0,0,14">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Border x:Name="LightbarPreviewSwatch" Width="22" Height="22" CornerRadius="11" Background="#3B82F6" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1.5" Margin="0,0,8,0">
+                      <Border.Effect>
+                        <DropShadowEffect x:Name="LightbarPreviewGlow" Color="#3B82F6" BlurRadius="10" ShadowDepth="0" Opacity="0.7" />
+                      </Border.Effect>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Lightbar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                      <TextBlock x:Name="LightbarHexLabel" Text="#3B82F6" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondary}" />
+                    </StackPanel>
+                  </StackPanel>
+
+                  <Border x:Name="LightbarSpectrumBar"
+                          Grid.Column="1"
+                          Height="20"
+                          CornerRadius="10"
+                          BorderBrush="{DynamicResource BorderBrushSoft}"
+                          BorderThickness="1"
+                          Cursor="Hand"
+                          VerticalAlignment="Center"
+                          MouseLeftButtonDown="LightbarSpectrumBar_MouseDown"
+                          MouseMove="LightbarSpectrumBar_MouseMove"
+                          MouseLeftButtonUp="LightbarSpectrumBar_MouseUp">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                        <GradientStop Color="#FF0000" Offset="0.0" />
+                        <GradientStop Color="#FFFF00" Offset="0.166" />
+                        <GradientStop Color="#00FF00" Offset="0.333" />
+                        <GradientStop Color="#00FFFF" Offset="0.5" />
+                        <GradientStop Color="#0000FF" Offset="0.666" />
+                        <GradientStop Color="#FF00FF" Offset="0.833" />
+                        <GradientStop Color="#FF0000" Offset="1.0" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                    <Canvas x:Name="LightbarSpectrumCanvas" ClipToBounds="False" IsHitTestVisible="False">
+                      <Border x:Name="LightbarThumb"
+                              Width="14"
+                              Height="26"
+                              Canvas.Top="-4"
+                              CornerRadius="7"
+                              Background="#FFFFFF"
+                              BorderBrush="#111113"
+                              BorderThickness="2" />
+                    </Canvas>
+                  </Border>
+
+                  <Button Grid.Column="2" Content="White" Click="SetLightbarWhite_Click" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Padding="10,3" MinHeight="24" FontSize="10.5" VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Rainbow Wave (gaming keyboard RGB rotation) -->
+                <Grid Margin="0,0,0,14">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <CheckBox x:Name="RainbowWaveToggle" Grid.Column="0" Content="Rainbow Wave (rotate colors)" VerticalAlignment="Center" Checked="RainbowWaveToggle_Changed" Unchecked="RainbowWaveToggle_Changed" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock x:Name="RainbowSpeedLabel" Text="Rotation Speed: 35%" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                    <Slider x:Name="RainbowSpeedSlider" Minimum="5" Maximum="100" Value="35" ValueChanged="RainbowSpeedSlider_Changed" />
+                  </StackPanel>
+                </Grid>
+
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button Content="Apply Light" Click="ApplyStudioLight_Click" Margin="3" />
+                  <Button Content="Save Light to Profile" Click="SaveStudioLight_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                </WrapPanel>
+                <TextBlock x:Name="LightStatusText" Text="Rainbow wave rotates continuously; button flashes interrupt briefly and then resume." FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+
+            <!-- Dynamic Per-Button Lighting Card -->
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18">
+              <StackPanel>
+                <TextBlock Text="DYNAMIC BUTTON LIGHTING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                <TextBlock Text="Pick a DualSense button and drag a color — the lightbar glows that color while you press it." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+                <Grid Margin="0,0,0,12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+
+                  <ComboBox x:Name="DynamicButtonCombo" Grid.Column="0" SelectionChanged="DynamicButtonCombo_SelectionChanged">
+                    <ComboBoxItem Content="×  Cross" Tag="CrossPress" />
+                    <ComboBoxItem Content="○  Circle" Tag="CirclePress" />
+                    <ComboBoxItem Content="□  Square" Tag="SquarePress" />
+                    <ComboBoxItem Content="△  Triangle" Tag="TrianglePress" />
+                    <ComboBoxItem Content="L1" Tag="L1Press" />
+                    <ComboBoxItem Content="R1" Tag="R1Press" />
+                    <ComboBoxItem Content="L2 Hold" Tag="L2Hold" />
+                    <ComboBoxItem Content="R2 Press" Tag="R2Press" />
+                    <ComboBoxItem Content="L3 Click" Tag="L3Press" />
+                    <ComboBoxItem Content="R3 Click" Tag="R3Press" />
+                    <ComboBoxItem Content="D-Pad Up" Tag="DpadUpPress" />
+                    <ComboBoxItem Content="D-Pad Down" Tag="DpadDownPress" />
+                    <ComboBoxItem Content="D-Pad Left" Tag="DpadLeftPress" />
+                    <ComboBoxItem Content="D-Pad Right" Tag="DpadRightPress" />
+                  </ComboBox>
+
+                  <Border x:Name="DynamicColorBar"
+                          Grid.Column="2"
+                          Height="20"
+                          CornerRadius="10"
+                          BorderBrush="{DynamicResource BorderBrushSoft}"
+                          BorderThickness="1"
+                          Cursor="Hand"
+                          VerticalAlignment="Center"
+                          MouseLeftButtonDown="DynamicColorBar_MouseDown"
+                          MouseMove="DynamicColorBar_MouseMove"
+                          MouseLeftButtonUp="DynamicColorBar_MouseUp">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                        <GradientStop Color="#FF0000" Offset="0.0" />
+                        <GradientStop Color="#FFFF00" Offset="0.166" />
+                        <GradientStop Color="#00FF00" Offset="0.333" />
+                        <GradientStop Color="#00FFFF" Offset="0.5" />
+                        <GradientStop Color="#0000FF" Offset="0.666" />
+                        <GradientStop Color="#FF00FF" Offset="0.833" />
+                        <GradientStop Color="#FF0000" Offset="1.0" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                    <Canvas x:Name="DynamicColorCanvas" ClipToBounds="False" IsHitTestVisible="False">
+                      <Border x:Name="DynamicColorThumb"
+                              Width="14"
+                              Height="26"
+                              Canvas.Top="-4"
+                              CornerRadius="7"
+                              Background="#FFFFFF"
+                              BorderBrush="#111113"
+                              BorderThickness="2" />
+                    </Canvas>
+                  </Border>
+
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Border x:Name="DynamicColorSwatch" Width="22" Height="22" CornerRadius="11" Background="#3B82F6" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1.5" Margin="0,0,6,0" />
+                    <TextBlock x:Name="DynamicColorHexLabel" Text="#3B82F6" FontSize="10" FontFamily="Consolas" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" MinWidth="54" />
+                  </StackPanel>
+                </Grid>
+
+                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,12">
+                  <Button Content="Save Button Color" Click="SaveDynamicButtonColor_Click" Margin="3" />
+                  <Button Content="Test Glow" Click="TestDynamicButtonColor_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Remove Button" Click="RemoveDynamicButtonColor_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Clear All" Click="ClearDynamicButtonColors_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                </WrapPanel>
+
+                <ItemsControl x:Name="DynamicColorsListControl" HorizontalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel HorizontalAlignment="Center" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" Padding="9,4" Margin="3">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                          <Ellipse Width="10" Height="10" Fill="{Binding Brush}" Margin="0,0,6,0" />
+                          <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource TextPrimary}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="DynamicLightingStatusText" Text="No custom button colors assigned yet." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- SPEAKER & AUDIO CUES PANEL -->
+          <StackPanel x:Name="SpeakerPanel" Visibility="Collapsed">
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="AUDIO OUTPUT ENDPOINTS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                <TextBlock Text="Over USB-C, DualSense exposes a 4-channel speaker endpoint directly. Over Bluetooth, route cues to PC speakers/headset instead." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,12" />
+                <ListBox x:Name="AudioDevicesListBox" Height="130" Margin="0,0,0,12" SelectionChanged="AudioDevicesListBox_SelectionChanged" />
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button Content="Refresh Devices" Click="RefreshAudioDevices_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Route to DualSense" Click="ApplySpeakerRoute_Click" Margin="3" />
+                </WrapPanel>
+                <CheckBox x:Name="PcFallbackCheckBox" Content="Use PC speakers when DualSense USB speaker is unavailable (Bluetooth mode)" IsChecked="True" HorizontalAlignment="Center" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18">
+              <StackPanel>
+                <TextBlock Text="SYNTHESIZED AUDIO CUES (48 kHz)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" Margin="0,0,0,10" />
+                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,10">
+                  <Button Content="Gunshot" Click="PreviewGunshot_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Bow Snap" Click="PreviewBowSnap_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Parry Clang" Click="PreviewParryClang_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Heavy Impact" Click="PreviewHeavyImpact_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Reload Click" Click="PreviewReloadClick_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
+                  <Button Content="Custom .wav…" Click="TestCustomWav_Click" Margin="3" />
+                </WrapPanel>
+                <TextBlock x:Name="SpeakerStatusText" Text="Ready to route audio cues." FontSize="11" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- BLUETOOTH & ARCHITECTURE PANEL -->
+          <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="24">
+              <StackPanel MaxWidth="720" HorizontalAlignment="Center">
+                <TextBlock Text="WHY BLUETOOTH LOSES NATIVE DUALSENSE AUDIO" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                <TextBlock Text="PC ports like The Last of Us Part I and God of War expect the DualSense over USB-C because USB exposes the 4-channel audio device (speaker + voice-coil haptics) and USB HID report 0x02, whereas Bluetooth exposes only HID report 0x31 with no standard Windows audio profile." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="20" />
+
+                <TextBlock Text="WHAT WORKS IN DUALSENSE BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" TextAlignment="Center" />
+                <TextBlock Text="• Adaptive Triggers (L2/R2) over both USB and Bluetooth&#x0a;• Action-Mapped Haptics &amp; Rumble Gain (0–200%)&#x0a;• Auto Game Detection by running process name&#x0a;• Live 3D Controller Tester, Touchpad Swipe, Gyro &amp; Battery&#x0a;• Speaker Cues via WASAPI 4ch over USB (or PC fallback on Bluetooth)" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="21" />
+
+                <TextBlock Text="NEXT STEP: NATIVE GAME TELEMETRY BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentWarn}" TextAlignment="Center" />
+                <TextBlock Text="Making PC games natively stream USB telemetry to a Bluetooth controller requires a virtual HID driver behind IGameBridgeOutput in DualSenseBridge.Core." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>
