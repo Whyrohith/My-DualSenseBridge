@@ -1,6 +1,10 @@
 MIT License
 
+<<<<<<< HEAD
 Copyright (c) 2026 Whyrohith
+=======
+Copyright (c) 2026 Rohith Yanamala
+>>>>>>> origin/main
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,6 +23,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+<<<<<<< HEAD
 
 ---
 
@@ -27,3 +32,5 @@ The included 3D model (`DualSenseBridge.App/Assets/Models/dualsense.glb`) is
 NOT covered by the MIT License above. It is licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0) by Jayakrishnan Marath.
 See `DualSenseBridge.App/Assets/Models/ATTRIBUTION.md` for details.
+=======
+>>>>>>> origin/main
