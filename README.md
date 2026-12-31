@@ -102,7 +102,7 @@ Many PC games expect the PS5 DualSense over **USB-C** to unlock adaptive trigger
 
 ### Option 2: Build & Run from Source
 ```powershell
-git clone https://github.com/Whyrohith/DualSenseBridge.git
+git clone https://github.com/Whyrohith/My-DualSenseBridge.git
 cd DualSenseBridge
 dotnet run --project DualSenseBridge.App\DualSenseBridge.App.csproj
 ```
