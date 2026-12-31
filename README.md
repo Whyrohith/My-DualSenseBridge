@@ -13,6 +13,7 @@ Adaptive triggers, multi-controller profiles, 3D live tester, Rainbow Wave RGB, 
 ![Controllers](https://img.shields.io/badge/Multi--Controller-P1%20%E2%80%93%20P4%2B-4C8DFF?style=flat-square)
 ![Drivers](https://img.shields.io/badge/Kernel%20Drivers-None-16A34A?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-F5F5F7?style=flat-square)
+[![Sponsor](https://img.shields.io/badge/Sponsor-Whyrohith-ea4aaa?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Whyrohith)
 
 </div>
 
@@ -143,5 +144,5 @@ DualSenseBridge/
 ---
 
 <div align="center">
-  <sub>If DualSense Bridge makes your PC controller setup better, consider starring the repo!</sub>
+  <sub>If DualSense Bridge makes your PC controller setup better, consider starring the repo or <a href="https://github.com/sponsors/Whyrohith">sponsoring on GitHub</a>!</sub>
 </div>
