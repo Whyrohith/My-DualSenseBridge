@@ -123,15 +123,6 @@ Everything stays locally on your PC:
 
 ---
 
-## GitHub Pages Landing Site
-This repository includes a ready-to-publish monochrome showcase site in [`docs/index.html`](docs/index.html).  
-To enable it on GitHub:
-1. Open your repo **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Select branch **`main`** and folder **`/docs`**, then click **Save**.
-
----
-
 ## Project Structure
 ```text
 DualSenseBridge/
