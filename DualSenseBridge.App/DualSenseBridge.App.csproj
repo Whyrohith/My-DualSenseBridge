@@ -19,6 +19,8 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Assets\Models\dualsense.glb" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Assets\Models\ATTRIBUTION.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
