@@ -254,7 +254,7 @@
               <StackPanel HorizontalAlignment="Center">
                 <TextBlock Text="LIVE CONNECTION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
                 <TextBlock x:Name="DashControllerTitle" Text="Searching for DualSense controller..." FontSize="21" FontWeight="SemiBold" TextAlignment="Center" Margin="0,6,0,4" />
-                <TextBlock x:Name="DashControllerDetail" Text="Connect your PS5 DualSense via USB-C or Bluetooth — adaptive triggers, rumble, and lightbar work over both." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
+                <TextBlock x:Name="DashControllerDetail" Text="Connect your PS5 DualSense via USB-C or Bluetooth — adaptive triggers, rumble, lightbar, and built-in speaker all work over both." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                   <Button Content="Apply Active Profile" Click="ApplyActiveProfile_Click" Margin="0,0,8,0" />
                   <Button Content="Reset Triggers" Click="ResetTriggers_Click" Style="{StaticResource SecondaryButton}" />
@@ -1014,13 +1014,13 @@
             <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
               <StackPanel>
                 <TextBlock Text="AUDIO OUTPUT ENDPOINTS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
-                <TextBlock Text="Over USB-C, DualSense exposes a 4-channel speaker endpoint directly. Over Bluetooth, route cues to PC speakers/headset instead." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,12" />
+                <TextBlock Text="Over USB-C, DualSense streams via its 4-channel WASAPI speaker endpoint. Over Bluetooth, DualSense Bridge streams Opus audio directly to the controller's built-in speaker via Bluetooth HID (report 0x36)!" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,12" />
                 <ListBox x:Name="AudioDevicesListBox" Height="130" Margin="0,0,0,12" SelectionChanged="AudioDevicesListBox_SelectionChanged" />
                 <WrapPanel HorizontalAlignment="Center">
                   <Button Content="Refresh Devices" Click="RefreshAudioDevices_Click" Style="{StaticResource SecondaryButton}" Margin="3" />
                   <Button Content="Route to DualSense" Click="ApplySpeakerRoute_Click" Margin="3" />
                 </WrapPanel>
-                <CheckBox x:Name="PcFallbackCheckBox" Content="Use PC speakers when DualSense USB speaker is unavailable (Bluetooth mode)" IsChecked="True" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                <CheckBox x:Name="PcFallbackCheckBox" Content="Fall back to PC speakers if controller speaker (USB or Bluetooth HID) is unavailable" IsChecked="True" HorizontalAlignment="Center" Margin="0,10,0,0" />
               </StackPanel>
             </Border>
 
@@ -1044,11 +1044,11 @@
           <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
             <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="24">
               <StackPanel MaxWidth="720" HorizontalAlignment="Center">
-                <TextBlock Text="WHY BLUETOOTH LOSES NATIVE DUALSENSE AUDIO" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
-                <TextBlock Text="PC ports like The Last of Us Part I and God of War expect the DualSense over USB-C because USB exposes the 4-channel audio device (speaker + voice-coil haptics) and USB HID report 0x02, whereas Bluetooth exposes only HID report 0x31 with no standard Windows audio profile." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="20" />
+                <TextBlock Text="BLUETOOTH SPEAKER (REPORT 0x36 OPUS)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                <TextBlock Text="Windows does not create a Bluetooth audio device for the DualSense, so DualSense Bridge opens the controller's Bluetooth HID interface directly via SDL3 and streams 48 kHz Opus CBR 160 kbps audio inside report 0x36 (398 bytes, 10.667 ms cadence, config mask 0xFE, CRC-32 seed 0xA2) — keeping game input, triggers, and lightbar clean!" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="20" />
 
                 <TextBlock Text="WHAT WORKS IN DUALSENSE BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" TextAlignment="Center" />
-                <TextBlock Text="• Adaptive Triggers (L2/R2) over both USB and Bluetooth&#x0a;• Action-Mapped Haptics &amp; Rumble Gain (0–200%)&#x0a;• Auto Game Detection by running process name&#x0a;• Live 3D Controller Tester, Touchpad Swipe, Gyro &amp; Battery&#x0a;• Speaker Cues via WASAPI 4ch over USB (or PC fallback on Bluetooth)" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="21" />
+                <TextBlock Text="• Adaptive Triggers (L2/R2) over both USB and Bluetooth&#x0a;• Action-Mapped Haptics &amp; Rumble Gain (0–200%)&#x0a;• Auto Game Detection by running process name&#x0a;• Live 3D Controller Tester, Touchpad Swipe, Gyro &amp; Battery&#x0a;• Built-in Speaker Cues via WASAPI 4ch (USB-C) &amp; HID 0x36 Opus (Bluetooth)" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" LineHeight="21" />
 
                 <TextBlock Text="NEXT STEP: NATIVE GAME TELEMETRY BRIDGE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentWarn}" TextAlignment="Center" />
                 <TextBlock Text="Making PC games natively stream USB telemetry to a Bluetooth controller requires a virtual HID driver behind IGameBridgeOutput in DualSenseBridge.Core." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />

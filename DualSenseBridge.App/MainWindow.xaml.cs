@@ -232,6 +232,9 @@ public partial class MainWindow : Window
         try
         {
             SDL.SetHint(SDL.Hints.JoystickAllowBackgroundEvents, "1");
+            SDL.SetHint(SDL.Hints.JoystickHIDAPI, "1");
+            SDL.SetHint(SDL.Hints.JoystickHIDAPIPS5, "1");
+            SDL.SetHint(SDL.Hints.JoystickEnhancedReports, "1");
             if (!SDL.InitSubSystem(SDL.InitFlags.Gamepad))
             {
                 DashControllerTitle.Text = "SDL3 Gamepad Init Failed";
@@ -415,6 +418,17 @@ public partial class MainWindow : Window
             var serial = SDL.GetGamepadSerial(handle);
             var fullName = SDL.GetGamepadName(handle) ?? "PS5 DualSense";
 
+            // Match Bluetooth HID path first (by serial when available) for wireless 0x36 Opus speaker audio.
+            var claimedBtPaths = _controllers
+                .Where(c => !string.IsNullOrWhiteSpace(c.BluetoothHidPath))
+                .Select(c => c.BluetoothHidPath!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var btEndpoint = DualSenseBluetoothAudio.FindMatchingEndpoint(serial, claimedBtPaths);
+            var matchedExactBtSerial = btEndpoint is not null
+                && !string.IsNullOrWhiteSpace(serial)
+                && !string.IsNullOrWhiteSpace(btEndpoint.Serial)
+                && string.Equals(btEndpoint.Serial.Replace(":", ""), serial.Replace(":", ""), StringComparison.OrdinalIgnoreCase);
+
             // Match unclaimed USB DualSense speaker endpoints to USB-connected controllers.
             var claimedEndpointIds = _controllers
                 .Where(c => c.SpeakerDevice?.EndpointId is not null)
@@ -422,8 +436,7 @@ public partial class MainWindow : Window
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var availableSpeaker = usbSpeakers.FirstOrDefault(d => d.EndpointId is null || !claimedEndpointIds.Contains(d.EndpointId));
 
-            // Detect USB vs BT: if SDL reports a USB speaker slot exists beyond already-connected USB controllers.
-            var isUsb = availableSpeaker is not null;
+            var isUsb = !matchedExactBtSerial && availableSpeaker is not null;
             var transport = isUsb ? "USB-C" : "Bluetooth";
 
             var assignedProfile = ResolveSavedProfileForController(serial, slot);
@@ -437,9 +450,15 @@ public partial class MainWindow : Window
                 IsUsbConnected = isUsb,
                 TransportLabel = transport,
                 SpeakerDevice = isUsb ? availableSpeaker : null,
+                BluetoothHidPath = !isUsb ? btEndpoint?.Path : null,
                 ActiveProfile = assignedProfile,
                 RainbowHue = (slot - 1) * 90.0 % 360.0 // slight offset so multiple rainbow controllers look awesome!
             };
+
+            if (!isUsb && ctrl.BluetoothHidPath is not null)
+            {
+                DualSenseBluetoothAudio.SendSpeakerEnableReport(ctrl.BluetoothHidPath, assignedProfile.SpeakerVolumePercent);
+            }
 
             ctrl.GyroEnabled = SDL.GamepadHasSensor(handle, SDL.SensorType.Gyro)
                 && SDL.SetGamepadSensorEnabled(handle, SDL.SensorType.Gyro, true);
@@ -593,7 +612,7 @@ public partial class MainWindow : Window
             ResetBatteryDisplay();
             RumbleToggleButton.Content = "Start vibration";
             DashControllerTitle.Text = "Searching for DualSense controller...";
-            DashControllerDetail.Text = "Connect one or more PS5 DualSense controllers via USB-C or Bluetooth — each can use its own game profile.";
+            DashControllerDetail.Text = "Connect one or more PS5 DualSense controllers via USB-C or Bluetooth — triggers, haptics, lightbar, and speaker work over both.";
             DashTransportText.Text = "Disconnected";
             DashSpeakerCapText.Text = "Speaker: waiting for device";
             SidebarDot.Fill = new SolidColorBrush(Color.FromRgb(108, 120, 144));
@@ -614,12 +633,16 @@ public partial class MainWindow : Window
         var countNote = _controllers.Count > 1 ? $" ({_controllers.Count} connected)" : "";
         DashControllerTitle.Text = $"P{ctrl.SlotNumber} · {ctrl.Name}{countNote}";
         DashControllerDetail.Text = ctrl.IsUsbConnected
-            ? "USB-C detected — adaptive triggers, haptics, lightbar, AND controller speaker are available."
-            : "Bluetooth detected — adaptive triggers, haptics, and lightbar work directly. Speaker cues fall back to PC audio.";
+            ? "USB-C detected — adaptive triggers, haptics, lightbar, and 4ch USB speaker are active."
+            : ctrl.BluetoothHidPath is not null
+                ? "Bluetooth detected — adaptive triggers, haptics, lightbar, and direct Bluetooth HID speaker (0x36 Opus) are active."
+                : "Bluetooth detected — adaptive triggers, haptics, and lightbar active. Speaker cues fall back to PC audio.";
         DashTransportText.Text = ctrl.TransportLabel;
         DashSpeakerCapText.Text = ctrl.IsUsbConnected && ctrl.SpeakerDevice is not null
             ? $"Speaker: {ctrl.SpeakerDevice.Name}"
-            : "Speaker: PC fallback (BT mode)";
+            : ctrl.BluetoothHidPath is not null
+                ? "Speaker: Bluetooth HID (0x36 Opus)"
+                : "Speaker: PC fallback";
 
         SidebarDot.Fill = new SolidColorBrush(Color.FromRgb(92, 224, 154));
         SidebarConnectionText.Text = _controllers.Count > 1
@@ -827,30 +850,7 @@ public partial class MainWindow : Window
 
         if (rule.SpeakerCue != SpeakerCueKind.None)
         {
-            if (ctrl.IsUsbConnected && ctrl.LastSpeakerRouteVolume != profile.SpeakerVolumePercent)
-            {
-                EnsureDualSenseSpeakerRouteForController(ctrl, profile.SpeakerVolumePercent);
-            }
-
-            var selected = ctrl.SpeakerDevice ?? GetSelectedAudioDevice();
-            var allowFallback = PcFallbackCheckBox.IsChecked == true;
-            ControllerSpeakerEngine.PlayCueAsync(
-                rule.SpeakerCue,
-                profile.SpeakerVolumePercent,
-                preferredDevice: selected,
-                allowPcFallback: allowFallback,
-                customWavPath: rule.CustomWavPath,
-                onResult: result =>
-                {
-                    if (!result.Succeeded)
-                    {
-                        Dispatcher.BeginInvoke(() =>
-                        {
-                            SpeakerStatusText.Text = result.Message;
-                            LogEvent($"[Speaker Error · P{ctrl.SlotNumber}] {result.Message}");
-                        });
-                    }
-                });
+            PlayCueForController(ctrl, rule.SpeakerCue, profile.SpeakerVolumePercent, rule.CustomWavPath, isPreview: false);
         }
 
         if (rule.FlashLightbar && ctrl.Handle != IntPtr.Zero)
@@ -1487,7 +1487,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        AudioDevicesListBox.Items.Add("Auto (DualSense USB Speaker → PC fallback)");
+        AudioDevicesListBox.Items.Add("Auto (DualSense USB / Bluetooth Speaker → PC fallback)");
         var selectedIndex = 0;
 
         foreach (var d in devices)
@@ -1526,7 +1526,7 @@ public partial class MainWindow : Window
         var selected = GetSelectedAudioDevice();
         if (selected is null)
         {
-            SpeakerStatusText.Text = "Output target: Auto (DualSense USB speaker → PC fallback).";
+            SpeakerStatusText.Text = "Output target: Auto (DualSense USB / Bluetooth speaker → PC fallback).";
         }
         else
         {
@@ -1536,49 +1536,163 @@ public partial class MainWindow : Window
 
     private void ApplySpeakerRoute_Click(object sender, RoutedEventArgs e)
     {
-        if (!_isUsbConnected)
+        var volPct = (int)SpeakerVolSlider.Value;
+        var hwVol = DualSenseReportBuilder.PercentToSpeakerHardwareVolume(volPct);
+
+        if (_activeController is null)
         {
-            SpeakerStatusText.Text = "No USB-C DualSense connected. Bluetooth does not carry controller speaker audio.";
+            SpeakerStatusText.Text = "Connect a DualSense controller first (USB-C or Bluetooth).";
             return;
         }
 
-        var volPct = (int)SpeakerVolSlider.Value;
-        var ok = EnsureDualSenseSpeakerRoute(volPct);
-        var hwVol = DualSenseReportBuilder.PercentToSpeakerHardwareVolume(volPct);
-        SpeakerStatusText.Text = ok
-            ? $"Routed DualSense internal speaker ON (enable=0xA0, route=0x30, hwVol=0x{hwVol:X2})."
-            : $"Failed to route DualSense speaker: {SDL.GetError()}";
+        if (_isUsbConnected)
+        {
+            var ok = EnsureDualSenseSpeakerRoute(volPct);
+            SpeakerStatusText.Text = ok
+                ? $"Routed USB DualSense speaker ON (enable=0xA0, route=0x30, preamp=2, hwVol=0x{hwVol:X2})."
+                : $"Failed to route USB DualSense speaker: {SDL.GetError()}";
+        }
+        else if (!string.IsNullOrWhiteSpace(_activeController.BluetoothHidPath))
+        {
+            var res = DualSenseBluetoothAudio.SendSpeakerEnableReport(_activeController.BluetoothHidPath, volPct);
+            SpeakerStatusText.Text = res.Message;
+        }
+        else
+        {
+            // Re-scan in case Bluetooth HID appeared after initial connect.
+            var bt = DualSenseBluetoothAudio.FindMatchingEndpoint(_activeController.Serial, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+            if (bt is not null)
+            {
+                _activeController.BluetoothHidPath = bt.Path;
+                var res = DualSenseBluetoothAudio.SendSpeakerEnableReport(bt.Path, volPct);
+                SpeakerStatusText.Text = res.Message;
+                UpdateAllControllerUiForSelection();
+            }
+            else
+            {
+                SpeakerStatusText.Text = "No Bluetooth HID path found for this DualSense.";
+            }
+        }
+
         LogEvent(SpeakerStatusText.Text);
     }
 
     private void RefreshAudioDevices_Click(object sender, RoutedEventArgs e) => RefreshAudioDevices();
 
-    private void PreviewCue(SpeakerCueKind cue, string? wavPath = null)
+    private void PlayCueForController(ConnectedControllerSession? ctrl, SpeakerCueKind cue, int volPct, string? wavPath, bool isPreview)
     {
-        var volPct = (int)SpeakerVolSlider.Value;
-        if (_isUsbConnected)
+        var allowFallback = PcFallbackCheckBox.IsChecked == true;
+        var explicitDevice = GetSelectedAudioDevice();
+
+        // If user explicitly picked an audio device in the list, honor that selection.
+        if (explicitDevice is not null)
         {
-            EnsureDualSenseSpeakerRoute(volPct);
+            if (explicitDevice.IsDualSenseSpeaker && ctrl is { IsUsbConnected: true })
+            {
+                EnsureDualSenseSpeakerRouteForController(ctrl, volPct);
+            }
+
+            ControllerSpeakerEngine.PlayCueAsync(
+                cue,
+                volPct,
+                preferredDevice: explicitDevice,
+                allowPcFallback: allowFallback,
+                customWavPath: wavPath,
+                onResult: result => ReportSpeakerResult(cue, result, isPreview, ctrl));
+            return;
         }
 
-        var selected = GetSelectedAudioDevice();
-        SpeakerStatusText.Text = $"Playing {cue}...";
+        // USB-C DualSense -> direct 4-channel WASAPI speaker endpoint.
+        if (ctrl is { IsUsbConnected: true })
+        {
+            if (ctrl.LastSpeakerRouteVolume != volPct || isPreview)
+            {
+                EnsureDualSenseSpeakerRouteForController(ctrl, volPct);
+            }
+
+            ControllerSpeakerEngine.PlayCueAsync(
+                cue,
+                volPct,
+                preferredDevice: ctrl.SpeakerDevice,
+                allowPcFallback: allowFallback,
+                customWavPath: wavPath,
+                onResult: result => ReportSpeakerResult(cue, result, isPreview, ctrl));
+            return;
+        }
+
+        // Bluetooth DualSense -> direct Bluetooth HID 0x36 Opus speaker stream!
+        if (ctrl is not null)
+        {
+            if (string.IsNullOrWhiteSpace(ctrl.BluetoothHidPath))
+            {
+                var claimed = _controllers
+                    .Where(c => !ReferenceEquals(c, ctrl) && !string.IsNullOrWhiteSpace(c.BluetoothHidPath))
+                    .Select(c => c.BluetoothHidPath!)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                ctrl.BluetoothHidPath = DualSenseBluetoothAudio.FindMatchingEndpoint(ctrl.Serial, claimed)?.Path;
+            }
+
+            if (!string.IsNullOrWhiteSpace(ctrl.BluetoothHidPath))
+            {
+                DualSenseBluetoothAudio.PlayCueOverBluetoothAsync(
+                    ctrl.BluetoothHidPath,
+                    cue,
+                    volPct,
+                    wavPath,
+                    btResult =>
+                    {
+                        if (!btResult.Succeeded && allowFallback)
+                        {
+                            Dispatcher.BeginInvoke(() => LogEvent($"[BT Speaker Fallback · P{ctrl.SlotNumber}] {btResult.Message} → falling back to PC speakers."));
+                            ControllerSpeakerEngine.PlayCueAsync(
+                                cue,
+                                volPct,
+                                preferredDevice: null,
+                                allowPcFallback: true,
+                                customWavPath: wavPath,
+                                onResult: fbResult => ReportSpeakerResult(cue, fbResult, isPreview, ctrl));
+                        }
+                        else
+                        {
+                            ReportSpeakerResult(cue, btResult, isPreview, ctrl);
+                        }
+                    });
+                return;
+            }
+        }
+
+        // No controller connected (or no BT HID path) -> use PC speaker fallback if allowed.
         ControllerSpeakerEngine.PlayCueAsync(
             cue,
             volPct,
-            preferredDevice: selected,
-            allowPcFallback: PcFallbackCheckBox.IsChecked == true,
+            preferredDevice: null,
+            allowPcFallback: allowFallback,
             customWavPath: wavPath,
-            onResult: result =>
-            {
-                Dispatcher.BeginInvoke(() =>
-                {
-                    SpeakerStatusText.Text = result.Message;
-                    LogEvent(result.Succeeded
-                        ? $"[Speaker] {cue}: {result.Message}"
-                        : $"[Speaker Error] {cue}: {result.Message}");
-                });
-            });
+            onResult: result => ReportSpeakerResult(cue, result, isPreview, ctrl));
+    }
+
+    private void ReportSpeakerResult(SpeakerCueKind cue, SpeakerPlaybackResult result, bool isPreview, ConnectedControllerSession? ctrl)
+    {
+        if (!isPreview && result.Succeeded)
+        {
+            return;
+        }
+
+        var prefix = ctrl is not null ? $"P{ctrl.SlotNumber}" : "Speaker";
+        Dispatcher.BeginInvoke(() =>
+        {
+            SpeakerStatusText.Text = result.Message;
+            LogEvent(result.Succeeded
+                ? $"[Speaker · {prefix}] {cue}: {result.Message}"
+                : $"[Speaker Error · {prefix}] {cue}: {result.Message}");
+        });
+    }
+
+    private void PreviewCue(SpeakerCueKind cue, string? wavPath = null)
+    {
+        var volPct = (int)SpeakerVolSlider.Value;
+        SpeakerStatusText.Text = $"Playing {cue}...";
+        PlayCueForController(_activeController, cue, volPct, wavPath, isPreview: true);
     }
 
     private void PreviewGunshot_Click(object sender, RoutedEventArgs e) => PreviewCue(SpeakerCueKind.Gunshot);
