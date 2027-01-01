@@ -254,7 +254,7 @@
               <StackPanel HorizontalAlignment="Center">
                 <TextBlock Text="LIVE CONNECTION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
                 <TextBlock x:Name="DashControllerTitle" Text="Searching for DualSense controller..." FontSize="21" FontWeight="SemiBold" TextAlignment="Center" Margin="0,6,0,4" />
-                <TextBlock x:Name="DashControllerDetail" Text="Connect your PS5 DualSense via USB-C or Bluetooth — adaptive triggers, rumble, and lightbar work over both." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
+                <TextBlock x:Name="DashControllerDetail" Text="Connect your PS5 DualSense via USB-C or Bluetooth — adaptive triggers, rumble, lightbar, and built-in speaker all work over both." FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                   <Button Content="Apply Active Profile" Click="ApplyActiveProfile_Click" Margin="0,0,8,0" />
                   <Button Content="Reset Triggers" Click="ResetTriggers_Click" Style="{StaticResource SecondaryButton}" />

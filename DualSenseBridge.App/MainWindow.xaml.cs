@@ -612,7 +612,7 @@ public partial class MainWindow : Window
             ResetBatteryDisplay();
             RumbleToggleButton.Content = "Start vibration";
             DashControllerTitle.Text = "Searching for DualSense controller...";
-            DashControllerDetail.Text = "Connect one or more PS5 DualSense controllers via USB-C or Bluetooth — each can use its own game profile.";
+            DashControllerDetail.Text = "Connect one or more PS5 DualSense controllers via USB-C or Bluetooth — triggers, haptics, lightbar, and speaker work over both.";
             DashTransportText.Text = "Disconnected";
             DashSpeakerCapText.Text = "Speaker: waiting for device";
             SidebarDot.Fill = new SolidColorBrush(Color.FromRgb(108, 120, 144));
@@ -1487,7 +1487,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        AudioDevicesListBox.Items.Add("Auto (DualSense USB Speaker → PC fallback)");
+        AudioDevicesListBox.Items.Add("Auto (DualSense USB / Bluetooth Speaker → PC fallback)");
         var selectedIndex = 0;
 
         foreach (var d in devices)
@@ -1526,7 +1526,7 @@ public partial class MainWindow : Window
         var selected = GetSelectedAudioDevice();
         if (selected is null)
         {
-            SpeakerStatusText.Text = "Output target: Auto (DualSense USB speaker → PC fallback).";
+            SpeakerStatusText.Text = "Output target: Auto (DualSense USB / Bluetooth speaker → PC fallback).";
         }
         else
         {
