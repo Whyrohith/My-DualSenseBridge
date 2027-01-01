@@ -18,6 +18,7 @@ internal sealed class ConnectedControllerSession
     public bool IsUsbConnected { get; set; }
     public string TransportLabel { get; set; } = "Bluetooth";
     public AudioOutputDeviceInfo? SpeakerDevice { get; set; }
+    public string? BluetoothHidPath { get; set; }
     public GameProfile ActiveProfile { get; set; } = new();
 
     // Per-controller action & trigger state

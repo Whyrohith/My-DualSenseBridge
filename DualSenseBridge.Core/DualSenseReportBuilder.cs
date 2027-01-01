@@ -20,6 +20,7 @@ public static class DualSenseReportBuilder
     private const int AudioControlOffset = 7;
     private const int RightTriggerOffset = 10;
     private const int LeftTriggerOffset = 21;
+    private const int AudioControl2Offset = 37;
     private const int PlayerLedsOffset = 43;
     private const int LightbarRedOffset = 44;
     private const int LightbarGreenOffset = 45;
@@ -35,6 +36,7 @@ public static class DualSenseReportBuilder
     // valid_flag1 (ucEnableBits2) bits
     private const byte EnableLightbarColor = 0x04;
     private const byte EnablePlayerLeds = 0x10;
+    private const byte EnableAudioControl2 = 0x80;
 
     /// <summary>
     /// Maps a 0–100% UI speaker volume slider onto the DualSense internal speaker
@@ -58,7 +60,8 @@ public static class DualSenseReportBuilder
         byte? playerLedsMask = null,
         byte? speakerVolume = null,
         DualSenseSpeakerRoute? speakerRoute = null,
-        byte? headphoneVolume = null)
+        byte? headphoneVolume = null,
+        byte? speakerPreamp = null)
     {
         var state = new byte[OutputStateSize];
         byte enable1 = 0;
@@ -80,6 +83,12 @@ public static class DualSenseReportBuilder
         {
             enable1 |= EnableAudioControl;
             state[AudioControlOffset] = (byte)speakerRoute.Value;
+        }
+
+        if (speakerPreamp.HasValue)
+        {
+            enable2 |= EnableAudioControl2;
+            state[AudioControl2Offset] = (byte)Math.Clamp((int)speakerPreamp.Value, 0, 0x07);
         }
 
         if (rightTrigger is not null)
@@ -121,14 +130,16 @@ public static class DualSenseReportBuilder
     /// </summary>
     public static byte[] BuildSpeakerAudioState(
         int volumePercent,
-        DualSenseSpeakerRoute route = DualSenseSpeakerRoute.InternalSpeaker) =>
+        DualSenseSpeakerRoute route = DualSenseSpeakerRoute.InternalSpeaker,
+        byte speakerPreamp = 0x02) =>
         BuildState(
             leftTrigger: null,
             rightTrigger: null,
             lightbarRgb: null,
             playerLedsMask: null,
             speakerVolume: PercentToSpeakerHardwareVolume(volumePercent),
-            speakerRoute: route);
+            speakerRoute: route,
+            speakerPreamp: speakerPreamp);
 
     public static byte[] EncodeTrigger(TriggerConfig config) => config.Mode switch
     {

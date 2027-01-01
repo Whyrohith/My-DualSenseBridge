@@ -236,6 +236,49 @@ public static class ControllerSpeakerEngine
     public static AudioOutputDeviceInfo? FindDualSenseSpeakerDevice() =>
         GetOutputDevices().FirstOrDefault(d => d.IsDualSenseSpeaker);
 
+    public static bool TryRenderCueToFloat(
+        SpeakerCueKind cue,
+        string? customWavPath,
+        out float[] samples,
+        out int sampleRate,
+        out int channels,
+        out string? error)
+    {
+        samples = [];
+        sampleRate = DefaultSampleRate;
+        channels = 1;
+        error = null;
+
+        if (cue == SpeakerCueKind.None)
+        {
+            error = "No cue selected.";
+            return false;
+        }
+
+        if (cue == SpeakerCueKind.CustomWav)
+        {
+            if (string.IsNullOrWhiteSpace(customWavPath) || !File.Exists(customWavPath))
+            {
+                error = "Custom .wav file not found.";
+                return false;
+            }
+
+            var raw = File.ReadAllBytes(customWavPath);
+            var decoded = TryDecodeWavToFloat(raw, out sampleRate, out channels, out error);
+            if (decoded is null)
+            {
+                error ??= "Unsupported .wav format.";
+                return false;
+            }
+
+            samples = decoded;
+            return true;
+        }
+
+        samples = SynthesizeFloatMono(cue);
+        return true;
+    }
+
     public static void PlayCueAsync(
         SpeakerCueKind cue,
         int volumePercent,
@@ -259,33 +302,10 @@ public static class ControllerSpeakerEngine
         {
             try
             {
-                float[] samples;
-                int sourceRate;
-                int sourceChannels;
-
-                if (cue == SpeakerCueKind.CustomWav)
+                if (!TryRenderCueToFloat(cue, customWavPath, out var samples, out var sourceRate, out var sourceChannels, out var renderError))
                 {
-                    if (string.IsNullOrWhiteSpace(customWavPath) || !File.Exists(customWavPath))
-                    {
-                        onResult?.Invoke(new SpeakerPlaybackResult(false, "Custom .wav file not found."));
-                        return;
-                    }
-
-                    var raw = File.ReadAllBytes(customWavPath);
-                    var decoded = TryDecodeWavToFloat(raw, out sourceRate, out sourceChannels, out var wavError);
-                    if (decoded is null)
-                    {
-                        onResult?.Invoke(new SpeakerPlaybackResult(false, wavError ?? "Unsupported .wav format."));
-                        return;
-                    }
-
-                    samples = decoded;
-                }
-                else
-                {
-                    sourceRate = DefaultSampleRate;
-                    sourceChannels = 1;
-                    samples = SynthesizeFloatMono(cue);
+                    onResult?.Invoke(new SpeakerPlaybackResult(false, renderError ?? "Could not synthesize cue."));
+                    return;
                 }
 
                 var result = PlaySamples(samples, sourceRate, sourceChannels, volumePercent, preferredDevice, allowPcFallback);
